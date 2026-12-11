@@ -12,7 +12,7 @@
   --brown:#6C5545; --brown-deep:#594739;
   --paper:#F7F3EE; --paper-hi:#FBF9F6;
   --ink:#4A4746; --ink-strong:#38322F;
-  --sage:#A4B39E; --sage-mist:#D8E0D3; --sage-deep:#4F6048;
+  --sage:#A4B39E; --sage-mist:#D8E0D3; --sage-deep:#BF6E3F;
   --beige:#E5D6C6; --beige-lo:#EFE8DE; --clay:#C9B19D;
   --line:rgba(108,85,69,.3); --line-soft:rgba(108,85,69,.16);
   --serif:"RIDIBatang","Noto Serif KR","Nanum Myeongjo","Batang",serif;
@@ -71,8 +71,8 @@ table.grid{border-collapse:collapse;width:100%;min-width:340px;table-layout:fixe
 .grid thead th{font-weight:400;color:var(--brown);font-size:.95rem;border-bottom:1px solid var(--brown)}
 .grid thead th small{display:block;font-size:.72rem;color:var(--ink-strong);line-height:1.2}
 .grid th.rowh{width:132px;text-align:left}
-.earbadge{display:inline-flex;align-items:center;gap:8px;color:#fff;border-radius:3px;padding:4px 10px;font-size:1rem;line-height:1.4;white-space:nowrap}
-.earbadge.R{background:#6C5545}.earbadge.L{background:#4F6048}
+.earbadge{display:inline-flex;align-items:center;gap:8px;color:#fff;border-radius:3px;padding:4px 10px;font-size:1rem;line-height:1.4;white-space:nowrap;font-weight:700}
+.earbadge.R{background:#6C5545}.earbadge.L{background:#BF6E3F}
 .earbadge .sym{font-size:1.15rem;line-height:1}
 .cell{position:relative}
 .thr{width:100%;min-height:52px;border:var(--rule) solid var(--brown);border-radius:3px;background:var(--paper-hi);text-align:center;font-size:1.45rem;color:var(--ink-strong);padding:0 2px;font-variant-numeric:tabular-nums;cursor:pointer}
@@ -80,12 +80,12 @@ table.grid{border-collapse:collapse;width:100%;min-width:340px;table-layout:fixe
 .thr.err{outline:2px solid var(--brown-deep);outline-offset:2px;background:var(--beige)}
 .thr.active{box-shadow:inset 0 -3px 0 var(--brown)}
 tr.R .thr:not(.off){border-color:#6C5545}
-tr.L .thr:not(.off){border-color:#4F6048}
+tr.L .thr:not(.off){border-color:#BF6E3F}
 .rel{display:flex;align-items:center;gap:6px;margin-top:5px;font-family:var(--sans);font-size:.78rem;color:var(--ink-strong);line-height:1.2;min-height:14px}
 .rel .t{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
 .bar{flex:1;height:7px;background:var(--beige-lo);border-radius:1px;overflow:hidden}
 .bar i{display:block;height:100%;width:0}
-tr.R .bar i,.bar.R i{background:#6C5545} tr.L .bar i,.bar.L i{background:#4F6048}
+tr.R .bar i,.bar.R i{background:#6C5545} tr.L .bar i,.bar.L i{background:#BF6E3F}
 .refmark{font-size:.7rem;color:var(--brown);font-family:var(--sans)}
 .gridtools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
 .gridtools .sp{flex:1}
@@ -190,8 +190,8 @@ table.ctab{border-collapse:collapse;width:100%;font-family:var(--sans);font-size
 @media(min-width:760px){.cgrid{grid-template-columns:1fr 250px;align-items:start}}
 .kbhint{font-family:var(--sans);font-size:.8rem;color:var(--ink-strong);margin-top:6px}
 .kbhint kbd{font-family:var(--sans);border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:0 5px;font-size:.76rem;background:var(--paper-hi)}
-.donebox{border:var(--rule) solid var(--sage-deep);border-radius:3px;padding:10px 14px;margin-top:12px;font-family:var(--sans);font-size:.95rem;color:var(--ink-strong);background:var(--paper-hi)}
-.donebox b{color:var(--sage-deep)}
+.donebox{border:var(--rule) solid var(--brown);border-radius:3px;padding:10px 14px;margin-top:12px;font-family:var(--sans);font-size:.95rem;color:var(--ink-strong);background:var(--paper-hi)}
+.donebox b{color:var(--brown)}
 .donebox:empty{display:none}
 .mfoot[hidden]{display:none}
 .patient{display:grid;grid-template-columns:minmax(160px,220px) minmax(140px,200px) 1fr;gap:10px 18px;align-items:end;margin-bottom:0}
@@ -1062,16 +1062,16 @@ function audiogramSvg(p){
   const line = (ear, col, dash) => { let d = '', pen = false;
     BANDS.forEach((b, i) => { const v = p[ear][b]; if (v == null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i) + ' ' + Y(v) + ' '; pen = true; });
     return d ? `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" ${dash ? 'stroke-dasharray="5 3"' : ''}/>` : ''; };
-  s += line('R', '#6C5545', false) + line('L', '#4F6048', true);
+  s += line('R', '#6C5545', false) + line('L', '#BF6E3F', true);
   BANDS.forEach((b, i) => {
     const r = p.R[b], l = p.L[b], same = r != null && r === l, dx = same ? 4 : 0;
     if (r != null) s += `<circle cx="${X(i) - dx}" cy="${Y(r)}" r="5.5" fill="#FBF9F6" stroke="#6C5545" stroke-width="2"/>`;
-    if (l != null) { const cx = X(i) + dx, cy = Y(l), k = 5; s += `<path d="M${cx - k} ${cy - k}L${cx + k} ${cy + k}M${cx + k} ${cy - k}L${cx - k} ${cy + k}" stroke="#4F6048" stroke-width="2.2" stroke-linecap="round"/>`; }
+    if (l != null) { const cx = X(i) + dx, cy = Y(l), k = 5; s += `<path d="M${cx - k} ${cy - k}L${cx + k} ${cy + k}M${cx + k} ${cy - k}L${cx - k} ${cy + k}" stroke="#BF6E3F" stroke-width="2.2" stroke-linecap="round"/>`; }
   });
   return s + '</svg>';
 }
 function audiogramBlock(p){
-  return `<div class="ah"><b>청력도</b><span>dB HL · AD629 화면과 대조</span></div>${audiogramSvg(p)}<div class="lg"><span><i style="color:#6C5545">○</i> 우측(R) 실선</span><span><i style="color:#4F6048">×</i> 좌측(L) 점선</span></div>`;
+  return `<div class="ah"><b>청력도</b><span>dB HL · AD629 화면과 대조</span></div>${audiogramSvg(p)}<div class="lg"><span><i style="color:#6C5545">○</i> 우측(R) 실선</span><span><i style="color:#BF6E3F">×</i> 좌측(L) 점선</span></div>`;
 }
 
 // 입력·설정이 바뀌면 호출: 기존 음원 무효화 + 미리듣기 갱신
