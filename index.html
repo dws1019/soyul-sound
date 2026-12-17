@@ -73,7 +73,9 @@ table.grid{border-collapse:collapse;width:100%;min-width:340px;table-layout:fixe
 .grid th.rowh{width:132px;text-align:left}
 .earbadge{display:inline-flex;align-items:center;justify-content:center;min-width:6.4em;gap:8px;color:#fff;border-radius:3px;padding:4px 10px;font-size:1rem;line-height:1.4;white-space:nowrap;font-weight:700}
 .earbadge.R{background:#6C5545}.earbadge.L{background:#BF6E3F}
-.earbadge .sym{font-size:1.15rem;line-height:1;display:inline-block;width:1em;text-align:center}
+.earbadge .sym{line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.symsvg,.agram .symsvg{width:1em;height:1em;display:inline-block;vertical-align:-.12em;flex:none}
+.lg i{display:inline-flex;vertical-align:middle;margin-right:2px}
 .cell{position:relative}
 .thr{width:100%;min-height:52px;border:var(--rule) solid var(--brown);border-radius:3px;background:var(--paper-hi);text-align:center;font-size:1.45rem;color:var(--ink-strong);padding:0 2px;font-variant-numeric:tabular-nums;cursor:pointer}
 .thr.off{color:#9b9089;font-size:1.05rem;background:transparent;border-style:dashed}
@@ -973,6 +975,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = api; else 
 const C = window.SoyulCore, BANDS = C.BANDS;
 const $ = (s, el) => (el || document).querySelector(s);
 const EAR = { R: { name: '우측', label: '우측(R)', sym: '○' }, L: { name: '좌측', label: '좌측(L)', sym: '×' } };
+// 화면용 ○/× 기호: 글꼴마다 크기가 달라 같은 12×12 상자의 SVG로 그립니다(텍스트 요약에는 EAR.sym 글자를 씁니다)
+function symSvg(ear) {
+  const d = ear === 'R' ? '<circle cx="6" cy="6" r="4.4"/>' : '<path d="M2.2 2.2L9.8 9.8M9.8 2.2L2.2 9.8"/>';
+  return `<svg class="symsvg" viewBox="0 0 12 12" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">${d}</svg>`;
+}
 const ORDER = []; for (const e of ['R','L']) for (const b of BANDS) ORDER.push([e, b]);
 const DURS = [[12,'12초'],[30,'30초'],[60,'1분'],[180,'3분'],[300,'5분'],[600,'10분']];
 
@@ -1002,7 +1009,7 @@ function saveUi(){ try { localStorage.setItem('soyul.ui', JSON.stringify(ui)); }
 const body = $('#gridBody');
 for (const ear of ['R','L']) {
   const tr = document.createElement('tr'); tr.className = ear;
-  tr.innerHTML = `<th class="rowh" scope="row"><span class="earbadge ${ear}"><span>${EAR[ear].label}</span><span class="sym" aria-hidden="true">${EAR[ear].sym}</span></span></th>` +
+  tr.innerHTML = `<th class="rowh" scope="row"><span class="earbadge ${ear}"><span>${EAR[ear].label}</span><span class="sym" aria-hidden="true">${symSvg(ear)}</span></span></th>` +
     BANDS.map(b => `<td class="cell"><input class="thr off" id="c-${ear}-${b}" data-ear="${ear}" data-band="${b}" inputmode="none" autocomplete="off" spellcheck="false" value="OFF"><div class="rel" aria-hidden="true"><span class="t">—</span><span class="bar"><i></i></span></div></td>`).join('');
   body.appendChild(tr);
 }
@@ -1071,7 +1078,7 @@ function audiogramSvg(p){
   return s + '</svg>';
 }
 function audiogramBlock(p){
-  return `<div class="ah"><b>청력도</b><span>dB HL · AD629 화면과 대조</span></div>${audiogramSvg(p)}<div class="lg"><span><i style="color:#6C5545">○</i> 우측(R) 실선</span><span><i style="color:#BF6E3F">×</i> 좌측(L) 점선</span></div>`;
+  return `<div class="ah"><b>청력도</b><span>dB HL · AD629 화면과 대조</span></div>${audiogramSvg(p)}<div class="lg"><span><i style="color:#6C5545">${symSvg('R')}</i> 우측(R) 실선</span><span><i style="color:#BF6E3F">${symSvg('L')}</i> 좌측(L) 점선</span></div>`;
 }
 
 // 입력·설정이 바뀌면 호출: 기존 음원 무효화 + 미리듣기 갱신
@@ -1152,7 +1159,7 @@ function openPop(idx){
 }
 function drawPop(){
   const [e,b] = ORDER[popIdx], v = presc[e][b];
-  $('#popTitle').innerHTML = `<span class="earbadge ${e}" style="padding:1px 8px;font-size:.88rem;min-width:6.4em">${EAR[e].label} ${EAR[e].sym}</span> <b>${b} Hz</b>`;
+  $('#popTitle').innerHTML = `<span class="earbadge ${e}" style="padding:1px 8px;font-size:.88rem;min-width:6.4em;gap:6px">${EAR[e].label} <span class="sym" aria-hidden="true">${symSvg(e)}</span></span> <b>${b} Hz</b>`;
   $('#popCur').textContent = '현재 ' + (v == null ? 'OFF' : v + ' dB HL');
   $('#popTabs').innerHTML = TABS.map((t,i) => `<button role="tab" aria-selected="${i === popTab}" data-t="${i}" tabindex="-1">${t[2]}</button>`).join('');
   const [lo, hi] = TABS[popTab], vals = [];
@@ -1287,7 +1294,7 @@ function confirmHtml(){
   if (mix.scale < 1) w.push(`합산 피크가 −1 dBFS를 넘어 전체를 ${(20*Math.log10(mix.scale)).toFixed(1)} dB 줄입니다(상대 비율 유지).`);
   const bar = (e, r) => r == null ? '' : `<div class="bar ${e}" style="margin:4px auto 0;width:80%"><i style="width:${(Math.max(0,(r-cfg.floorDb)/-cfg.floorDb)*100).toFixed(1)}%"></i></div>`;
   const tab = `<table class="ctab"><thead><tr><th class="rowh"></th>${BANDS.map(b => `<th>${b} Hz</th>`).join('')}</tr></thead><tbody>` +
-    ['R','L'].map(e => `<tr><th class="rowh"><span class="earbadge ${e}" style="font-size:.85rem;padding:2px 8px"><span>${EAR[e].label}</span><span>${EAR[e].sym}</span></span></th>` +
+    ['R','L'].map(e => `<tr><th class="rowh"><span class="earbadge ${e}" style="font-size:.85rem;padding:2px 8px"><span>${EAR[e].label}</span><span class="sym" aria-hidden="true">${symSvg(e)}</span></span></th>` +
       BANDS.map(b => { const v = presc[e][b], r = g.relDb[e][b];
         return v == null ? `<td><span class="v" style="color:#9b9089;font-size:.95rem">OFF</span></td>` : `<td><span class="v">${v}</span><div class="r">${C.fmtDb(r)} dB</div>${bar(e, r)}</td>`; }).join('') + '</tr>').join('') + '</tbody></table>';
   const refTxt = cfg.anchor === 'max-entered' ? `${g.refCells.map(c => `${EAR[c.ear].name} ${c.band} Hz`).join(', ')} ${g.ref} dB HL` : `고정 ${g.ref} dB HL`;
