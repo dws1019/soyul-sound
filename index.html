@@ -150,6 +150,14 @@ table.ctab{border-collapse:collapse;width:100%;font-family:var(--sans);font-size
 .ctab th.rowh{width:96px;text-align:left}
 .kv{font-family:var(--sans);font-size:.9rem;color:var(--ink-strong);margin:10px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:2px 14px}
 .kv dt{color:var(--brown)} .kv dd{margin:0;word-break:break-all}
+.fixedcond{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-family:var(--sans);font-size:.95rem;color:var(--ink-strong);border:1px solid var(--line);padding:9px 12px;background:var(--paper)}
+.fixedcond b{color:var(--brown-deep);font-weight:700;margin-left:4px}
+.fixedcond .tag{font-size:.78rem;color:var(--brown);border:1px solid var(--brown);padding:1px 7px}
+.hist{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:.86rem;color:var(--ink-strong);margin-top:8px}
+.hist th,.hist td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.hist th{color:var(--brown);font-weight:600;white-space:nowrap}
+.hist td.fn{word-break:break-all}
+.hist .num{text-align:right;white-space:nowrap}
 .check{display:flex;align-items:center;gap:10px;min-height:52px;border:var(--rule) solid var(--brown);border-radius:3px;padding:6px 14px;margin-top:14px;font-family:var(--sans);font-size:1rem;color:var(--ink-strong);cursor:pointer;background:var(--paper-hi)}
 .check input{width:24px;height:24px;accent-color:var(--brown)}
 .maptab{border-collapse:collapse;font-family:var(--sans);font-size:.85rem;width:100%}
@@ -215,7 +223,7 @@ table.ctab{border-collapse:collapse;width:100%;font-family:var(--sans);font-size
     <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="27.17" fill="#6C5545"/><g fill="none" stroke="#FFFFFF" stroke-width="4"><path d="M60.18 115.14H30.36A17.5 17.5 0 0 1 12.86 97.64V30.36A17.5 17.5 0 0 1 30.36 12.86H97.64A17.5 17.5 0 0 1 115.14 30.36V97.64A17.5 17.5 0 0 1 97.64 115.14H66.09V107.6A7.47 7.47 0 0 1 73.56 100.13H99.73A7.47 7.47 0 0 0 99.73 85.19"/><path d="M12.86 64H115.14M37.16 12.86C37.16 40.67 25.06 47.91 15.54 47.91H12.86"/><circle cx="87.06" cy="44.83" r="10.5"/><path d="M99.73 85.19H65.84M80.88 64V77.21M93.24 64V77.21M37.16 12.86C37.16 40.67 49.26 47.91 58.78 47.91" stroke-linecap="round"/></g><path d="M31.87 58.61Q41.74 59.06 41.38 49.19Q31.93 49.16 31.87 58.61Z" fill="#FFFFFF"/></svg>
 
     <h1>치료음 생성<small>소율한의원 · 이명·난청 처방음</small></h1>
-    <span class="dev">검사기기: AD629</span>
+    <span class="dev">AD629 · TDH39 · 워블</span>
     <span class="sp"></span>
     <span class="dev m">AD629</span>
     <button class="iconbtn" id="btnSettings" aria-label="설정 열기" title="설정">
@@ -269,13 +277,9 @@ table.ctab{border-collapse:collapse;width:100%;font-family:var(--sans);font-size
     <div class="sec-h"><span class="num">②</span><h2 id="h2sec">옵션</h2></div>
     <div class="field"><span class="lbl" id="durLbl">길이</span>
       <div class="seg" role="group" aria-labelledby="durLbl" id="durSeg"></div></div>
-    <div class="two">
-      <div class="field"><label for="trans">검사 수화기</label>
-        <select id="trans"><option value="">미선택</option><option>DD45</option><option>TDH39</option><option>HDA300</option><option>HDA280</option><option>DD450</option><option>DD65 v2</option><option>삽입형</option><option>기타</option></select></div>
-      <div class="field"><label for="stim">검사음</label>
-        <select id="stim"><option value="">미선택</option><option>순음</option><option>워블</option></select></div>
-    </div>
-    <p class="note">수화기·검사음은 처방 요약에만 기록합니다. 음원 합성에는 영향이 없습니다.</p>
+    <div class="field"><span class="lbl">검사 조건</span>
+      <div class="fixedcond" id="fixedCond"><span>검사기기 <b>AD629</b></span><span>검사 수화기 <b>TDH39</b></span><span>검사음 <b>워블</b></span><span class="tag">고정</span></div></div>
+    <p class="note">검사 조건은 자동으로 기록되므로 따로 선택하지 않으셔도 됩니다. 처방 요약과 처방내역에만 쓰이며 음원 합성에는 영향이 없습니다.</p>
   </div></section>
 
   <section class="section" aria-labelledby="h3sec"><div class="inner" style="border-top:1px solid var(--brown);padding-top:20px">
@@ -300,13 +304,21 @@ table.ctab{border-collapse:collapse;width:100%;font-family:var(--sans);font-size
     <div class="progress" id="prog" hidden><i></i></div>
     <div class="result" id="result" role="status" aria-live="polite"></div>
   </div></section>
+
+  <section class="section" aria-labelledby="h5sec" style="grid-column:1/-1"><div class="inner" style="border-top:1px solid var(--brown);padding-top:20px">
+    <div class="sec-h"><span class="num">⑤</span><h2 id="h5sec">처방내역</h2></div>
+    <p class="note" id="histInfo">이번에 생성한 음원의 처방내역이 여기에 쌓입니다. 이 창을 닫으면 사라지므로 진료를 마치면 엑셀로 저장하세요.</p>
+    <div id="histList"></div>
+    <div class="btnrow" style="margin-top:10px"><button class="btn btn--sm" id="btnXlsx" disabled>처방내역 엑셀 저장</button></div>
+    <div class="note" id="xlsxNote"></div>
+  </div></section>
 </div></div>
 </main>
 
 <footer><div class="wrap">
   실제 청취 음량은 재생 기기에서 조절합니다. 처방 음량은 기기별 교정 후 확인하세요. 화면의 음량은 파일 안의 상대 음량(dB)이며 dB HL·dB SPL이 아닙니다.<br>
   치료 효과와 경과는 개인에 따라 다를 수 있습니다.<br>
-  환자 성명·차트번호와 역치는 저장하거나 전송하지 않습니다(파일명에만 쓰입니다). 이 페이지는 인터넷 연결 없이도 동작합니다.
+  환자 성명·차트번호와 역치는 저장하거나 전송하지 않습니다(파일명과, 직접 저장하는 처방내역 엑셀에만 쓰입니다). 이 페이지는 인터넷 연결 없이도 동작합니다.
 </div></footer>
 
 <!-- 숫자판 팝오버 -->
@@ -963,9 +975,86 @@ function summaryText(presc, g, opts, cfg) {
   return lines.join('\n');
 }
 
+// ---------- 처방내역 엑셀(xlsx): 외부 라이브러리 없이 SpreadsheetML + 무압축 ZIP ----------
+const FIXED = { device: 'AD629', transducer: 'TDH39', stimulus: '워블' };   // 검사 조건 고정
+const HISTORY_HEADERS = ['번호', '생성일시', '환자 성명', '차트번호', '파일명', '형식', '길이', '검사기기', '검사 수화기', '검사음']
+  .concat(['R', 'L'].flatMap(e => BANDS.map(b => `${e === 'R' ? '우측' : '좌측'} ${b}Hz 역치(dB HL)`)))
+  .concat(['R', 'L'].flatMap(e => BANDS.map(b => `${e === 'R' ? '우측' : '좌측'} ${b}Hz 상대음량(dB)`)))
+  .concat(['기준(0 dB)', '기울기', '하한(dB)', '중심배율', '전체보정(dB)', '피크보정(dB)']);
+const HISTORY_WIDTHS = [6, 17, 11, 10, 30, 6, 7, 9, 10, 8].concat(Array(20).fill(10)).concat([24, 7, 8, 8, 10, 10]);
+const r1 = (v) => Math.round(v * 10) / 10;
+// e: { no, time, name, chart, filename, kind, durationLabel, transducer, stimulus, presc, gains, cfg, scale }
+function historyRow(e) {
+  const g = e.gains, cfg = e.cfg, row = [e.no, e.time, e.name, e.chart || '', e.filename, e.kind, e.durationLabel, FIXED.device, e.transducer, e.stimulus];
+  for (const ear of ['R', 'L']) for (const b of BANDS) row.push(e.presc[ear][b] == null ? 'OFF' : e.presc[ear][b]);
+  for (const ear of ['R', 'L']) for (const b of BANDS) row.push(g.relDb[ear][b] == null ? '' : r1(g.relDb[ear][b]));
+  const refs = g.refCells.map(c => `${c.ear === 'R' ? '우측' : '좌측'} ${c.band}Hz`).join(', ');
+  row.push(g.ref == null ? '' : (cfg.anchor === 'max-entered' ? `${refs} ${g.ref} dB HL` : `고정 ${g.ref} dB HL`));
+  row.push(cfg.slope, cfg.floorDb, cfg.centerScale, cfg.masterTrimDb, e.scale < 1 ? r1(20 * Math.log10(e.scale)) : 0);
+  return row;
+}
+function xmlEsc(s) { return String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function colName(i) { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+function sheetXml(headers, rows, widths) {
+  const cell = (v, r, c, st) => {
+    const ref = colName(c) + r, s = st ? ` s="${st}"` : '';
+    if (v === '' || v == null) return st ? `<c r="${ref}"${s}/>` : '';
+    if (typeof v === 'number' && isFinite(v)) return `<c r="${ref}"${s}><v>${v}</v></c>`;
+    return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+  };
+  const last = colName(headers.length - 1);
+  let x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">';
+  x += `<dimension ref="A1:${last}${rows.length + 1}"/>`;
+  x += '<sheetViews><sheetView workbookViewId="0"><pane xSplit="3" ySplit="1" topLeftCell="D2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews>';
+  x += '<cols>' + widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols><sheetData>';
+  x += '<row r="1" ht="42" customHeight="1">' + headers.map((h, c) => cell(h, 1, c, 1)).join('') + '</row>';
+  rows.forEach((row, i) => { x += `<row r="${i + 2}">` + row.map((v, c) => cell(v, i + 2, c, 0)).join('') + '</row>'; });
+  return x + `</sheetData><autoFilter ref="A1:${last}${rows.length + 1}"/></worksheet>`;
+}
+const XLSX_STATIC = {
+  '[Content_Types].xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+  '_rels/.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+  'xl/_rels/workbook.xml.rels': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+  'xl/styles.xml': '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="10"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font><font><b/><sz val="10"/><color rgb="FF38322F"/><name val="맑은 고딕"/><family val="3"/><charset val="129"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE5D6C6"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FF6C5545"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+};
+const _crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(d) { let c = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) c = _crcT[(c ^ d[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+// 여러 파일을 무압축 ZIP 하나로(Uint8Array)
+function zipStore(files, date) {
+  const enc = new TextEncoder(), d = date || new Date(), parts = [], cen = [];
+  const dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(), tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  let off = 0;
+  for (const [name, text] of files) {
+    const nm = enc.encode(name), data = typeof text === 'string' ? enc.encode(text) : text, crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+    lh.setUint16(10, tm, true); lh.setUint16(12, dt, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, nm.length, true);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true);
+    ch.setUint16(12, tm, true); ch.setUint16(14, dt, true); ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+    parts.push(new Uint8Array(lh.buffer), nm, data); cen.push(new Uint8Array(ch.buffer), nm);
+    off += 30 + nm.length + data.length;
+  }
+  const cenLen = cen.reduce((a, b) => a + b.length, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cenLen, true); end.setUint32(16, off, true);
+  const all = parts.concat(cen, [new Uint8Array(end.buffer)]), out = new Uint8Array(all.reduce((a, b) => a + b.length, 0));
+  let p = 0; for (const a of all) { out.set(a, p); p += a.length; }
+  return out;
+}
+function historyXlsx(entries) {
+  const rows = entries.map(historyRow);
+  const ref = `$A$1:$${colName(HISTORY_HEADERS.length - 1)}$${rows.length + 1}`;
+  const files = Object.entries(XLSX_STATIC);
+  files.push(['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="처방내역" sheetId="1" r:id="rId1"/></sheets>' +
+    `<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'처방내역'!${ref}</definedName></definedNames></workbook>`]);
+  files.push(['xl/worksheets/sheet1.xml', sheetXml(HISTORY_HEADERS, rows, HISTORY_WIDTHS)]);
+  return zipStore(files);
+}
+
 const api = { BANDS, DEFAULT_CONFIG, SR, CYCLE_LEN, CYCLE_MS, PEAK_LIMIT, NOISE_DB, cycle, cachedCycle, chirp, band,
   parseThr, parsePaste, emptyPrescription, computeGains, mixCycle, toInt16, cyclesFor, wavParts, encodeMp3,
-  fileBase, cleanName, cleanChart, warnings, summaryText, fmtDb };
+  fileBase, cleanName, cleanChart, warnings, summaryText, fmtDb,
+  FIXED, HISTORY_HEADERS, historyRow, sheetXml, zipStore, historyXlsx };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SoyulCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -988,7 +1077,7 @@ const UI_DEFAULT = { autoAdvance: true };
 let cfg = loadCfg();
 let ui = loadUi();
 let presc = C.emptyPrescription();
-const opts = { durationSec: 300, pname: '', pchart: '', transducer: '', stimulus: '' };
+const opts = { durationSec: 300, pname: '', pchart: '', transducer: C.FIXED.transducer, stimulus: C.FIXED.stimulus };
 const patient = () => ({ name: opts.pname, chart: opts.pchart });
 const hasName = () => !!C.cleanName(opts.pname);
 let generated = null;      // { blob, name, bytes, sec, kind }
@@ -1246,8 +1335,6 @@ $('#pName').addEventListener('input', (ev) => { opts.pname = ev.target.value; if
 $('#pChart').addEventListener('input', (ev) => { opts.pchart = ev.target.value; if (generated) changed(); else render(); });
 $('#pName').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); $('#pChart').focus(); } });
 $('#pChart').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); inputs[0].focus(); } });
-$('#trans').addEventListener('change', (ev) => { opts.transducer = ev.target.value; });
-$('#stim').addEventListener('change', (ev) => { opts.stimulus = ev.target.value; });
 
 // ---------- 미리듣기 (mixCycle 결과를 그대로 루프) ----------
 let actx = null, src = null, master = null, gL = null, gR = null, playing = false, chMode = 'both';
@@ -1380,6 +1467,7 @@ async function generate(kind){
     }
     if (JSON.stringify([presc, cfg, opts.durationSec, opts.pname, opts.pchart]) !== snapshot) { $('#mcStatus').textContent = '생성 중 입력이 바뀌어 결과를 버렸습니다. 다시 생성하세요.'; return; }
     generated = { blob, name, bytes: blob.size, sec, kind, scale }; everGenerated = true;
+    addHistory(name, kind, scale);
     showResult();
     $('#mcStatus').textContent = '';
     setDoneMode(true);
@@ -1448,6 +1536,50 @@ async function makeZip(name, blob){
   const end = new DataView(new ArrayBuffer(22)); end.setUint32(0, 0x06054b50, true); end.setUint16(8, 1, true); end.setUint16(10, 1, true); end.setUint32(12, cdLen, true); end.setUint32(16, cdOff, true);
   return new Blob([lh.buffer, nm, data, ch.buffer, nm, end.buffer], { type: 'application/zip' });
 }
+
+// ---------- 처방내역(이 창이 열려 있는 동안만 메모리에 보관, 저장·전송하지 않음) ----------
+const rxHist = []; let histSaved = 0;
+const pad2 = (n) => String(n).padStart(2, '0');
+function addHistory(filename, kind, scale){
+  const d = new Date(), pt = patient();
+  rxHist.push({ no: rxHist.length + 1, time: `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`,
+    name: C.cleanName(pt.name), chart: C.cleanChart(pt.chart), filename, kind: kind.toUpperCase(), durationLabel: durLabel(),
+    transducer: opts.transducer, stimulus: opts.stimulus, presc: JSON.parse(JSON.stringify(presc)), cfg: JSON.parse(JSON.stringify(cfg)),
+    gains: C.computeGains(presc, cfg), scale });
+  renderHistory();
+}
+function renderHistory(){
+  const n = rxHist.length, list = $('#histList');
+  $('#btnXlsx').disabled = !n;
+  $('#btnXlsx').textContent = n ? `처방내역 엑셀 저장 (${n}건)` : '처방내역 엑셀 저장';
+  if (!n) { list.innerHTML = ''; return; }
+  const ear = (e, ch) => BANDS.filter(b => e.presc[ch][b] != null).map(b => `${b >= 1000 ? b / 1000 + 'k' : b} ${e.presc[ch][b]}`).join(', ') || 'OFF';
+  list.innerHTML = `<table class="hist"><thead><tr><th class="num">번호</th><th>시각</th><th>환자</th><th>파일</th><th>${symSvg('R')} 우측</th><th>${symSvg('L')} 좌측</th></tr></thead><tbody>` +
+    rxHist.slice().reverse().map(e => `<tr><td class="num">${e.no}</td><td>${esc(e.time.slice(11))}</td><td>${esc(e.name)}${e.chart ? '<br>' + esc(e.chart) : ''}</td><td class="fn">${esc(e.filename)}</td><td>${esc(ear(e, 'R'))}</td><td>${esc(ear(e, 'L'))}</td></tr>`).join('') + '</tbody></table>';
+  const left = n - histSaved;
+  $('#xlsxNote').textContent = left > 0 && histSaved ? `마지막 저장 이후 ${left}건이 더 생겼습니다.` : '';
+}
+async function saveHistoryXlsx(){
+  if (!rxHist.length) return;
+  const d = new Date(), name = `소율_처방내역_${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}_${pad2(d.getHours())}${pad2(d.getMinutes())}.xlsx`;
+  const blob = new Blob([C.historyXlsx(rxHist)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const note = (m) => { $('#xlsxNote').textContent = m; };
+  const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+  if (!inClaude) {
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } else {
+    let dl = null; try { dl = await window.claude.use('downloads'); } catch(e){}
+    if (!dl) { note('이 화면에서는 파일 저장이 막혀 있습니다. 바탕화면에 저장한 HTML 파일을 열어 사용하세요.'); return; }
+    try { await dl.save({ filename: name.replace(/\.xlsx$/, '.zip'), data: await makeZip(name, blob) }); }
+    catch (e) { note(e && e.code === 'declined' ? '저장을 취소했습니다.' : '저장하지 못했습니다(' + ((e && e.code) || e) + ').'); return; }
+  }
+  histSaved = rxHist.length; note(`저장했습니다: ${name} (${rxHist.length}건)`);
+}
+$('#btnXlsx').addEventListener('click', saveHistoryXlsx);
+// 엑셀로 저장하지 않은 처방내역이 있으면 창을 닫기 전에 확인
+window.addEventListener('beforeunload', (ev) => { if (rxHist.length > histSaved) { ev.preventDefault(); ev.returnValue = ''; } });
 
 // ---------- 처방 요약 복사 ----------
 async function copySummary(){
