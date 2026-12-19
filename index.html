@@ -63,6 +63,11 @@ button,input,select,label,th,textarea{font-family:var(--sans)}
 .seg button{min-height:44px;min-width:56px;padding:0 12px;border:0;border-right:1px solid var(--line);background:transparent;color:var(--brown-deep);font-size:.92rem;cursor:pointer}
 .seg button:last-child{border-right:0}
 .seg button[aria-pressed="true"]{background:var(--brown);color:var(--paper)}
+.lvrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lvseg{align-items:stretch}
+.lvseg input{width:7.2em;min-height:44px;border:0;border-right:1px solid var(--line);background:transparent;text-align:center;font-family:var(--sans);font-size:1.02rem;font-weight:700;color:var(--ink-strong);padding:0 4px}
+.lvseg input:focus{outline:2px solid var(--brown-deep);outline-offset:-2px}
+.lvseg.changed input{background:var(--beige-lo)}
 
 /* 역치 격자 */
 .gridwrap{overflow-x:auto}
@@ -150,9 +155,6 @@ table.ctab{border-collapse:collapse;width:100%;font-family:var(--sans);font-size
 .ctab th.rowh{width:96px;text-align:left}
 .kv{font-family:var(--sans);font-size:.9rem;color:var(--ink-strong);margin:10px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:2px 14px}
 .kv dt{color:var(--brown)} .kv dd{margin:0;word-break:break-all}
-.fixedcond{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-family:var(--sans);font-size:.95rem;color:var(--ink-strong);border:1px solid var(--line);padding:9px 12px;background:var(--paper)}
-.fixedcond b{color:var(--brown-deep);font-weight:700;margin-left:4px}
-.fixedcond .tag{font-size:.78rem;color:var(--brown);border:1px solid var(--brown);padding:1px 7px}
 .hist{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:.86rem;color:var(--ink-strong);margin-top:8px}
 .hist th,.hist td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
 .hist th{color:var(--brown);font-weight:600;white-space:nowrap}
@@ -259,7 +261,6 @@ table.ctab{border-collapse:collapse;width:100%;font-family:var(--sans);font-size
     <div class="gridtools">
       <button class="btn btn--sm" id="btnR2L">우측 → 좌측 복사</button>
       <button class="btn btn--sm" id="btnL2R">좌측 → 우측 복사</button>
-      <button class="btn btn--sm" id="btnPaste">10칸 붙여넣기</button>
       <span class="sp"></span>
       <button class="btn btn--sm" id="btnReset">전체 초기화</button>
     </div>
@@ -277,9 +278,10 @@ table.ctab{border-collapse:collapse;width:100%;font-family:var(--sans);font-size
     <div class="sec-h"><span class="num">②</span><h2 id="h2sec">옵션</h2></div>
     <div class="field"><span class="lbl" id="durLbl">길이</span>
       <div class="seg" role="group" aria-labelledby="durLbl" id="durSeg"></div></div>
-    <div class="field"><span class="lbl">검사 조건</span>
-      <div class="fixedcond" id="fixedCond"><span>검사기기 <b>AD629</b></span><span>검사 수화기 <b>TDH39</b></span><span>검사음 <b>워블</b></span><span class="tag">고정</span></div></div>
-    <p class="note">검사 조건은 자동으로 기록되므로 따로 선택하지 않으셔도 됩니다. 처방 요약과 처방내역에만 쓰이며 음원 합성에는 영향이 없습니다.</p>
+    <div class="field"><label class="lbl" for="lvIn">음원 크기</label>
+      <div class="lvrow"><div class="seg lvseg"><button id="lvDown" aria-label="음원 크기 1 dB 줄이기">− 1 dB</button><input id="lvIn" inputmode="numeric" autocomplete="off" spellcheck="false" value="기본 0 dB" aria-describedby="lvNote"><button id="lvUp" aria-label="음원 크기 1 dB 키우기">+ 1 dB</button></div>
+      <button class="btn btn--sm" id="lvReset">기본</button></div></div>
+    <p class="note" id="lvNote">환자에 맞춰 파일 전체 크기를 1 dB 단위로 조절합니다(−30 ~ +20 dB). 좌우·대역 사이의 비율은 그대로이며, 다음 환자를 시작하면 기본(0 dB)으로 돌아갑니다.</p>
   </div></section>
 
   <section class="section" aria-labelledby="h3sec"><div class="inner" style="border-top:1px solid var(--brown);padding-top:20px">
@@ -354,21 +356,6 @@ table.ctab{border-collapse:collapse;width:100%;font-family:var(--sans);font-size
       <button class="btn btn--sm" id="mcResave">다시 저장</button>
       <button class="btn btn--sm" id="mcClose">닫기</button>
       <button class="btn btn--primary" id="mcNext">다음 환자 시작</button>
-    </div>
-  </div>
-</div>
-
-<!-- 붙여넣기 -->
-<div class="modal-bg" id="mPaste" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mpTitle">
-    <h2 id="mpTitle">10칸 붙여넣기</h2>
-    <p class="note">숫자 10개를 <b>우측 250→4000, 좌측 250→4000</b> 순서로 붙여 넣으세요. 공백·쉼표·탭으로 구분하며, <b>-</b> 또는 OFF는 없음으로 처리합니다.</p>
-    <div class="field"><label for="mpText">붙여 넣을 값</label>
-      <textarea id="mpText" rows="3" placeholder="예) 25 30 40 55 60  20 - 35 50 -"></textarea></div>
-    <div id="mpPreview"></div>
-    <div class="mfoot">
-      <button class="btn btn--sm" id="mpCancel">취소</button>
-      <button class="btn btn--primary" id="mpApply" disabled>칸에 넣기</button>
     </div>
   </div>
 </div>
@@ -812,19 +799,6 @@ function parseThr(raw, bandHz, cfg) {
   return { ok: true, value: v };
 }
 
-// 10칸 붙여넣기: 우측 250→4000, 좌측 250→4000
-function parsePaste(text, cfg) {
-  const tokens = String(text || '').trim().split(/[\s,;\t]+/).filter(t => t.length);
-  if (tokens.length !== 10) return { ok: false, error: `숫자 10개가 필요합니다(현재 ${tokens.length}개). 우측 250→4000, 좌측 250→4000 순서로 붙여 넣으세요.`, tokens };
-  const presc = emptyPrescription(); const errors = [];
-  tokens.forEach((t, i) => {
-    const ear = i < 5 ? 'R' : 'L', b = BANDS[i % 5];
-    const r = parseThr(t, b, cfg);
-    if (r.ok) presc[ear][b] = r.value; else errors.push({ ear, band: b, token: t, error: r.error });
-  });
-  return errors.length ? { ok: false, errors, presc, tokens } : { ok: true, presc, tokens };
-}
-
 function emptyPrescription() {
   const p = { R: {}, L: {} }; for (const b of BANDS) { p.R[b] = null; p.L[b] = null; } return p;
 }
@@ -855,8 +829,11 @@ function computeGains(presc, cfg) {
 
 // ---------- 3.3 병합·좌우 믹스: 1사이클(13,230샘플) ----------
 // 미리듣기(Web Audio)와 내보내기(WAV/MP3)가 모두 이 결과를 씁니다.
-function mixCycle(presc, cfg) {
-  const g = computeGains(presc, cfg);
+// levelDb: 환자별 전체 음원 크기(dB). 합산한 뒤 좌우에 같은 배율을 곱하며 0이면 이전과 같은 결과입니다.
+const LEVEL_MIN = -30, LEVEL_MAX = 20;
+function clampLevel(v) { v = Math.round(Number(v) || 0); return Math.max(LEVEL_MIN, Math.min(LEVEL_MAX, v)); }
+function mixCycle(presc, cfg, levelDb) {
+  const g = computeGains(presc, cfg), lvDb = clampLevel(levelDb);
   const L = new Float32Array(CYCLE_LEN), R = new Float32Array(CYCLE_LEN);
   for (const b of BANDS) {
     const gl = g.gain.L[b], gr = g.gain.R[b];
@@ -864,6 +841,7 @@ function mixCycle(presc, cfg) {
     const c = cachedCycle(b, cfg.centerScale);
     for (let i = 0; i < CYCLE_LEN; i++) { const v = c[i]; L[i] += gl * v; R[i] += gr * v; }
   }
+  if (lvDb !== 0) { const lv = Math.pow(10, lvDb / 20); for (let i = 0; i < CYCLE_LEN; i++) { L[i] *= lv; R[i] *= lv; } }
   let peak = 0;
   for (let i = 0; i < CYCLE_LEN; i++) { const a = Math.abs(L[i]), r = Math.abs(R[i]); if (a > peak) peak = a; if (r > peak) peak = r; }
   let scale = 1;
@@ -871,7 +849,7 @@ function mixCycle(presc, cfg) {
     scale = PEAK_LIMIT / peak;
     for (let i = 0; i < CYCLE_LEN; i++) { L[i] *= scale; R[i] *= scale; }
   }
-  return { L, R, gains: g, peakBefore: peak, scale, peak: peak * scale };
+  return { L, R, gains: g, levelDb: lvDb, peakBefore: peak, scale, peak: peak * scale };
 }
 
 function toInt16(f) {
@@ -954,6 +932,7 @@ function warnings(presc, g, cfg) {
 
 function fmtDb(v) { if (v == null) return '—'; if (v === 0) return '0'; return (v > 0 ? '+' : '−') + Math.abs(v).toFixed(Math.abs(v) % 1 ? 1 : 0); }
 
+function fmtLevel(v) { return v === 0 ? '기본(0 dB)' : (v > 0 ? '+' : '−') + Math.abs(v) + ' dB'; }
 function summaryText(presc, g, opts, cfg) {
   const lines = [];
   const d = new Date();
@@ -970,6 +949,7 @@ function summaryText(presc, g, opts, cfg) {
     lines.push(`기준(0 dB) = ${cfg.anchor === 'max-entered' ? (refs + ' ' + g.ref + ' dB HL') : ('고정 ' + g.ref + ' dB HL')}`);
   }
   lines.push(`매핑: slope ${cfg.slope}, 하한 ${cfg.floorDb} dB, 중심배율 ${cfg.centerScale}, 전체보정 ${cfg.masterTrimDb} dB`);
+  lines.push(`음원 크기: ${fmtLevel(opts.levelDb || 0)}`);
   lines.push(`길이: ${opts.durationLabel}`);
   if (opts.filename) lines.push(`파일: ${opts.filename}`);
   return lines.join('\n');
@@ -977,15 +957,15 @@ function summaryText(presc, g, opts, cfg) {
 
 // ---------- 처방내역 엑셀(xlsx): 외부 라이브러리 없이 SpreadsheetML + 무압축 ZIP ----------
 const FIXED = { device: 'AD629', transducer: 'TDH39', stimulus: '워블' };   // 검사 조건 고정
-const HISTORY_HEADERS = ['번호', '생성일시', '환자 성명', '차트번호', '파일명', '형식', '길이', '검사기기', '검사 수화기', '검사음']
+const HISTORY_HEADERS = ['번호', '생성일시', '환자 성명', '차트번호', '파일명', '형식', '길이', '음원 크기(dB)', '검사기기', '검사 수화기', '검사음']
   .concat(['R', 'L'].flatMap(e => BANDS.map(b => `${e === 'R' ? '우측' : '좌측'} ${b}Hz 역치(dB HL)`)))
   .concat(['R', 'L'].flatMap(e => BANDS.map(b => `${e === 'R' ? '우측' : '좌측'} ${b}Hz 상대음량(dB)`)))
   .concat(['기준(0 dB)', '기울기', '하한(dB)', '중심배율', '전체보정(dB)', '피크보정(dB)']);
-const HISTORY_WIDTHS = [6, 17, 11, 10, 30, 6, 7, 9, 10, 8].concat(Array(20).fill(10)).concat([24, 7, 8, 8, 10, 10]);
+const HISTORY_WIDTHS = [6, 17, 11, 10, 30, 6, 7, 9, 9, 10, 8].concat(Array(20).fill(10)).concat([24, 7, 8, 8, 10, 10]);
 const r1 = (v) => Math.round(v * 10) / 10;
-// e: { no, time, name, chart, filename, kind, durationLabel, transducer, stimulus, presc, gains, cfg, scale }
+// e: { no, time, name, chart, filename, kind, durationLabel, levelDb, transducer, stimulus, presc, gains, cfg, scale }
 function historyRow(e) {
-  const g = e.gains, cfg = e.cfg, row = [e.no, e.time, e.name, e.chart || '', e.filename, e.kind, e.durationLabel, FIXED.device, e.transducer, e.stimulus];
+  const g = e.gains, cfg = e.cfg, row = [e.no, e.time, e.name, e.chart || '', e.filename, e.kind, e.durationLabel, clampLevel(e.levelDb), FIXED.device, e.transducer, e.stimulus];
   for (const ear of ['R', 'L']) for (const b of BANDS) row.push(e.presc[ear][b] == null ? 'OFF' : e.presc[ear][b]);
   for (const ear of ['R', 'L']) for (const b of BANDS) row.push(g.relDb[ear][b] == null ? '' : r1(g.relDb[ear][b]));
   const refs = g.refCells.map(c => `${c.ear === 'R' ? '우측' : '좌측'} ${c.band}Hz`).join(', ');
@@ -1052,7 +1032,7 @@ function historyXlsx(entries) {
 }
 
 const api = { BANDS, DEFAULT_CONFIG, SR, CYCLE_LEN, CYCLE_MS, PEAK_LIMIT, NOISE_DB, cycle, cachedCycle, chirp, band,
-  parseThr, parsePaste, emptyPrescription, computeGains, mixCycle, toInt16, cyclesFor, wavParts, encodeMp3,
+  parseThr, emptyPrescription, computeGains, mixCycle, LEVEL_MIN, LEVEL_MAX, clampLevel, fmtLevel, toInt16, cyclesFor, wavParts, encodeMp3,
   fileBase, cleanName, cleanChart, warnings, summaryText, fmtDb,
   FIXED, HISTORY_HEADERS, historyRow, sheetXml, zipStore, historyXlsx };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SoyulCore = api;
@@ -1070,14 +1050,14 @@ function symSvg(ear) {
   return `<svg class="symsvg" viewBox="0 0 12 12" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">${d}</svg>`;
 }
 const ORDER = []; for (const e of ['R','L']) for (const b of BANDS) ORDER.push([e, b]);
-const DURS = [[12,'12초'],[30,'30초'],[60,'1분'],[180,'3분'],[300,'5분'],[600,'10분']];
+const DURS = [[180,'3분'],[300,'5분'],[600,'10분'],[1800,'30분']];
 
 // ---------- 상태 ----------
 const UI_DEFAULT = { autoAdvance: true };
 let cfg = loadCfg();
 let ui = loadUi();
 let presc = C.emptyPrescription();
-const opts = { durationSec: 300, pname: '', pchart: '', transducer: C.FIXED.transducer, stimulus: C.FIXED.stimulus };
+const opts = { durationSec: 300, pname: '', pchart: '', transducer: C.FIXED.transducer, stimulus: C.FIXED.stimulus, levelDb: 0 };
 const patient = () => ({ name: opts.pname, chart: opts.pchart });
 const hasName = () => !!C.cleanName(opts.pname);
 let generated = null;      // { blob, name, bytes, sec, kind }
@@ -1126,7 +1106,7 @@ function render(){
   else rl.textContent = `기준(0 dB) = 고정 ${g.ref} dB HL · 기울기 ${cfg.slope}`;
   // 경고
   const w = C.warnings(presc, g, cfg).concat(maxWarnings());
-  const mix = g.count ? C.mixCycle(presc, cfg) : null;
+  const mix = g.count ? C.mixCycle(presc, cfg, opts.levelDb) : null;
   if (mix && mix.scale < 1) w.push(`합산 피크가 −1 dBFS를 넘어 전체를 ${(20*Math.log10(mix.scale)).toFixed(1)} dB 줄였습니다(상대 음량 비율은 그대로입니다).`);
   $('#warnBox').innerHTML = w.length ? `<b>확인하세요</b><ul>${w.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
   // 생성 버튼
@@ -1223,10 +1203,6 @@ inputs.forEach((inp, idx) => {
       nudge(e, b, (ev.key === 'ArrowUp' ? 1 : -1) * cfg.step); inp.select();
     }
   });
-  inp.addEventListener('paste', (ev) => {
-    const t = (ev.clipboardData || window.clipboardData).getData('text');
-    if (t && t.trim().split(/[\s,;\t]+/).length > 1) { ev.preventDefault(); openPaste(t); }
-  });
   inp.addEventListener('click', () => openPop(idx));
 });
 function nudge(e, b, d){
@@ -1296,7 +1272,7 @@ function openModal(id){ lastFocus = document.activeElement; closePop(); const m 
 function closeModal(id){ $('#' + id).hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
 document.addEventListener('keydown', (ev) => {
   if (ev.key !== 'Escape') return;
-  for (const id of ['mAsk','mPaste','mSettings','mConfirm']) { const m = $('#' + id); if (!m.hidden) { if (id === 'mConfirm' && busy) return; closeModal(id); ev.preventDefault(); return; } }
+  for (const id of ['mAsk','mSettings','mConfirm']) { const m = $('#' + id); if (!m.hidden) { if (id === 'mConfirm' && busy) return; closeModal(id); ev.preventDefault(); return; } }
   if (popIdx >= 0) closePop();
 });
 let askCb = null;
@@ -1306,27 +1282,40 @@ $('#maNo').addEventListener('click', () => { askCb = null; closeModal('mAsk'); }
 
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, 2600); }
 
-// ---------- 붙여넣기 ----------
-let pastePending = null;
-function openPaste(text){ $('#mpText').value = text || ''; openModal('mPaste'); updatePaste(); }
-$('#btnPaste').addEventListener('click', () => openPaste(''));
-$('#mpText').addEventListener('input', updatePaste);
-function updatePaste(){
-  const t = $('#mpText').value, pv = $('#mpPreview');
-  pastePending = null; $('#mpApply').disabled = true;
-  if (!t.trim()) { pv.innerHTML = ''; return; }
-  const r = C.parsePaste(t, cfg);
-  if (r.error) { pv.innerHTML = `<div class="warnbox">${esc(r.error)}</div>`; return; }
-  const bad = {}; (r.errors || []).forEach(x => bad[x.ear + x.band] = x);
-  pv.innerHTML = `<p class="note" style="margin:8px 0 4px">아래 표가 맞는지 확인하세요.</p><table class="ctab"><thead><tr><th class="rowh"></th>${BANDS.map(b => `<th>${b}</th>`).join('')}</tr></thead><tbody>` +
-    ['R','L'].map(e => `<tr><th class="rowh"><span class="earbadge ${e}" style="font-size:.82rem;padding:2px 6px">${EAR[e].label}</span></th>${BANDS.map(b => bad[e+b] ? `<td><span class="v" style="text-decoration:underline wavy">${esc(bad[e+b].token)}</span><div class="r">오류</div></td>` : `<td><span class="v">${fmtThr(r.presc[e][b])}</span></td>`).join('')}</tr>`).join('') + '</tbody></table>' +
-    (r.errors ? `<div class="warnbox"><b>반영할 수 없는 값</b><ul>${r.errors.map(x => `<li>${EAR[x.ear].name} ${x.band} Hz '${esc(x.token)}': ${esc(x.error)}</li>`).join('')}</ul></div>` : '');
-  if (r.ok) { pastePending = r.presc; $('#mpApply').disabled = false; }
-}
-$('#mpApply').addEventListener('click', () => { if (!pastePending) return; presc = pastePending; pastePending = null; closeModal('mPaste'); changed(); flash('붙여 넣은 10칸을 반영했습니다. 표를 다시 확인하세요.'); });
-$('#mpCancel').addEventListener('click', () => closeModal('mPaste'));
-
 // ---------- 옵션 ----------
+// 음원 크기(환자별): − / + 버튼, 숫자 입력, ↑↓ 키
+function setLevel(v){
+  const nv = C.clampLevel(v), same = nv === opts.levelDb; opts.levelDb = nv; showLevel();
+  if (!same) changed();
+}
+function showLevel(){
+  const v = opts.levelDb, inp = $('#lvIn');
+  if (document.activeElement !== inp || inp.dataset.editing !== '1') inp.value = v === 0 ? '기본 0 dB' : C.fmtLevel(v);
+  $('.lvseg').classList.toggle('changed', v !== 0);
+  $('#lvDown').disabled = v <= C.LEVEL_MIN; $('#lvUp').disabled = v >= C.LEVEL_MAX;
+}
+$('#lvDown').addEventListener('click', () => setLevel(opts.levelDb - 1));
+$('#lvUp').addEventListener('click', () => setLevel(opts.levelDb + 1));
+$('#lvReset').addEventListener('click', () => setLevel(0));
+$('#lvIn').addEventListener('focus', (ev) => { ev.target.dataset.editing = ''; ev.target.select(); });
+$('#lvIn').addEventListener('input', (ev) => { ev.target.dataset.editing = '1'; });
+function commitLevel(){
+  const inp = $('#lvIn'); if (inp.dataset.editing !== '1') return;
+  inp.dataset.editing = '';
+  const t = inp.value.replace(/[−–]/g, '-').replace(/기본|dB|\s/gi, '');
+  const n = t === '' ? 0 : Number(t);
+  if (!isFinite(n)) { flash('음원 크기는 숫자로 입력하세요(−30 ~ +20 dB).'); showLevel(); return; }
+  if (n < C.LEVEL_MIN || n > C.LEVEL_MAX) flash(`음원 크기는 ${C.LEVEL_MIN} ~ +${C.LEVEL_MAX} dB 사이입니다. 가장 가까운 값으로 맞췄습니다.`);
+  setLevel(n); showLevel();
+}
+$('#lvIn').addEventListener('blur', commitLevel);
+$('#lvIn').addEventListener('change', commitLevel);
+$('#lvIn').addEventListener('keydown', (ev) => {
+  if (ev.key === 'Enter') { ev.preventDefault(); commitLevel(); ev.target.select(); }
+  else if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') { ev.preventDefault(); ev.target.dataset.editing = ''; setLevel(opts.levelDb + (ev.key === 'ArrowUp' ? 1 : -1)); ev.target.select(); }
+  else if (ev.key === 'Escape') { ev.target.dataset.editing = ''; showLevel(); ev.target.select(); }
+});
+showLevel();
 $('#durSeg').innerHTML = DURS.map(([s,l]) => `<button data-s="${s}" aria-pressed="${s === opts.durationSec}">${l}</button>`).join('');
 $('#durSeg').addEventListener('click', (ev) => { const t = ev.target.closest('[data-s]'); if (!t) return; opts.durationSec = Number(t.dataset.s);
   $('#durSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === t)); changed(); });
@@ -1349,7 +1338,7 @@ function startPreview(){
   const g = C.computeGains(presc, cfg); if (!g.count) { flash('입력된 값이 없어 재생할 소리가 없습니다.'); return false; }
   const ctx = ensureCtx(); if (!ctx) { flash('이 브라우저는 미리듣기를 지원하지 않습니다.'); return false; }
   if (ctx.state === 'suspended') ctx.resume();
-  const mix = C.mixCycle(presc, cfg);
+  const mix = C.mixCycle(presc, cfg, opts.levelDb);
   const buf = ctx.createBuffer(2, C.CYCLE_LEN, C.SR); buf.getChannelData(0).set(mix.L); buf.getChannelData(1).set(mix.R);
   src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = 0; src.loopEnd = buf.duration;
   const sp = ctx.createChannelSplitter(2), mg = ctx.createChannelMerger(2);
@@ -1377,7 +1366,7 @@ $('#vol').addEventListener('input', () => { $('#volTxt').textContent = $('#vol')
 // ---------- 처방 확인 ----------
 function durLabel(){ return DURS.find(d => d[0] === opts.durationSec)[1]; }
 function confirmHtml(){
-  const g = C.computeGains(presc, cfg), mix = C.mixCycle(presc, cfg), w = C.warnings(presc, g, cfg).concat(maxWarnings());
+  const g = C.computeGains(presc, cfg), mix = C.mixCycle(presc, cfg, opts.levelDb), w = C.warnings(presc, g, cfg).concat(maxWarnings());
   if (mix.scale < 1) w.push(`합산 피크가 −1 dBFS를 넘어 전체를 ${(20*Math.log10(mix.scale)).toFixed(1)} dB 줄입니다(상대 비율 유지).`);
   const bar = (e, r) => r == null ? '' : `<div class="bar ${e}" style="margin:4px auto 0;width:80%"><i style="width:${(Math.max(0,(r-cfg.floorDb)/-cfg.floorDb)*100).toFixed(1)}%"></i></div>`;
   const tab = `<table class="ctab"><thead><tr><th class="rowh"></th>${BANDS.map(b => `<th>${b} Hz</th>`).join('')}</tr></thead><tbody>` +
@@ -1388,6 +1377,7 @@ function confirmHtml(){
   const name = C.fileBase(patient());
   return `<p class="note" style="margin:0 0 6px">위 숫자는 기도 역치(dB HL), 아래는 파일 안의 상대 음량(dB)입니다.</p>${tab}
     <div class="cgrid" style="margin-top:6px"><dl class="kv"><dt>환자</dt><dd><b style="font-size:1.1rem;color:var(--ink-strong)">${esc(C.cleanName(opts.pname))}</b>${C.cleanChart(opts.pchart) ? ' · 차트 ' + esc(C.cleanChart(opts.pchart)) : ''}</dd><dt>기준(0 dB)</dt><dd>${esc(refTxt)} = 원본 음원과 같은 크기</dd>
+    <dt>음원 크기</dt><dd><b style="color:var(--ink-strong)">${C.fmtLevel(opts.levelDb)}</b></dd>
     <dt>길이</dt><dd>${durLabel()} · 스테레오 · 44.1 kHz</dd>
     <dt>파일명</dt><dd>${esc(name)}.mp3</dd>
     <dt>검사</dt><dd>AD629 · 수화기 ${esc(opts.transducer || '미기록')} · 검사음 ${esc(opts.stimulus || '미기록')}</dd></dl>
@@ -1421,7 +1411,7 @@ let pre = null;
 const _ych = (typeof MessageChannel !== 'undefined') ? new MessageChannel() : null, _yq = [];
 if (_ych) _ych.port1.onmessage = () => { const f = _yq.shift(); if (f) f(); };
 function yieldUI(){ return new Promise(res => { if (_ych) { _yq.push(res); _ych.port2.postMessage(0); } else setTimeout(res, 0); }); }
-function preKey(){ return JSON.stringify([presc, cfg, opts.durationSec]); }
+function preKey(){ return JSON.stringify([presc, cfg, opts.durationSec, opts.levelDb]); }
 function cancelPre(){ if (pre) { pre.cancelled = true; pre = null; } }
 function preStatus(p){
   if (busy || $('#mConfirm').hidden || !$('#mcDoneFoot').hidden) return;
@@ -1436,7 +1426,7 @@ function schedulePre(){
 function startPre(){
   const key = preKey(); if (pre && pre.key === key) { preStatus(pre.result ? 1 : pre.progress); return pre; }
   cancelPre(); if (!window.lamejs) return null;
-  const job = { key, cancelled: false, progress: 0, onProgress: null, result: null, mix: C.mixCycle(presc, cfg), sec: opts.durationSec };
+  const job = { key, cancelled: false, progress: 0, onProgress: null, result: null, mix: C.mixCycle(presc, cfg, opts.levelDb), sec: opts.durationSec };
   job.promise = C.encodeMp3(window.lamejs, job.mix, job.sec,
     (p) => { job.progress = p; if (job.onProgress) job.onProgress(p); else if (pre === job) preStatus(p); },
     yieldUI, () => job.cancelled)
@@ -1446,7 +1436,7 @@ function startPre(){
 
 async function generate(kind){
   if (busy) return;
-  const snapshot = JSON.stringify([presc, cfg, opts.durationSec, opts.pname, opts.pchart]);
+  const snapshot = JSON.stringify([presc, cfg, opts.durationSec, opts.levelDb, opts.pname, opts.pchart]);
   busy = true; cancelReq = false; syncConfirmBtns(); render();
   const base = C.fileBase(patient()), sec = opts.durationSec;
   let blob, name, scale;
@@ -1462,16 +1452,16 @@ async function generate(kind){
       if (!r || cancelReq) { $('#mcStatus').textContent = '중단했습니다.'; return; }
       blob = new Blob(r.chunks, { type: 'audio/mpeg' }); name = base + '.mp3';
     } else {
-      const mix = C.mixCycle(presc, cfg); scale = mix.scale;
+      const mix = C.mixCycle(presc, cfg, opts.levelDb); scale = mix.scale;
       const r = C.wavParts(mix, sec); blob = new Blob(r.parts, { type: 'audio/wav' }); name = base + '.wav'; setProg(1);
     }
-    if (JSON.stringify([presc, cfg, opts.durationSec, opts.pname, opts.pchart]) !== snapshot) { $('#mcStatus').textContent = '생성 중 입력이 바뀌어 결과를 버렸습니다. 다시 생성하세요.'; return; }
-    generated = { blob, name, bytes: blob.size, sec, kind, scale }; everGenerated = true;
+    if (JSON.stringify([presc, cfg, opts.durationSec, opts.levelDb, opts.pname, opts.pchart]) !== snapshot) { $('#mcStatus').textContent = '생성 중 입력이 바뀌어 결과를 버렸습니다. 다시 생성하세요.'; return; }
+    generated = { blob, name, bytes: blob.size, sec, kind, scale, levelDb: opts.levelDb }; everGenerated = true;
     addHistory(name, kind, scale);
     showResult();
     $('#mcStatus').textContent = '';
     setDoneMode(true);
-    $('#mcDone').innerHTML = `<b>저장 완료</b> · ${esc(name)}<br>${fmtBytes(blob.size)} · ${durLabel()} · ${kind.toUpperCase()}<div id="mcSaveNote" class="note"></div>`;
+    $('#mcDone').innerHTML = `<b>저장 완료</b> · ${esc(name)}<br>${fmtBytes(blob.size)} · ${durLabel()} · 음원 크기 ${C.fmtLevel(opts.levelDb)} · ${kind.toUpperCase()}<div id="mcSaveNote" class="note"></div>`;
     setTimeout(() => $('#mcNext').focus(), 0);
     await saveGenerated();
   } catch (e) {
@@ -1482,16 +1472,16 @@ async function generate(kind){
 }
 function showResult(){
   const g = generated, r = $('#result'); r.className = 'result';
-  r.innerHTML = `<b>생성 완료</b><br>${esc(g.name)}<br>${fmtBytes(g.bytes)} · ${durLabel()} · ${g.kind.toUpperCase()}${g.scale < 1 ? ' · 피크 보정 ' + (20*Math.log10(g.scale)).toFixed(1) + ' dB' : ''}
+  r.innerHTML = `<b>생성 완료</b><br>${esc(g.name)}<br>${fmtBytes(g.bytes)} · ${durLabel()} · 음원 크기 ${C.fmtLevel(g.levelDb)} · ${g.kind.toUpperCase()}${g.scale < 1 ? ' · 피크 보정 ' + (20*Math.log10(g.scale)).toFixed(1) + ' dB' : ''}
     <div class="btnrow" style="margin-top:8px"><button class="btn btn--sm" id="btnResave">다시 저장</button><button class="btn btn--sm" id="btnNext">다음 환자 시작</button></div><div id="saveNote" class="note"></div>`;
   $('#btnResave').addEventListener('click', saveGenerated);
   $('#btnNext').addEventListener('click', nextPatient);
 }
-// 저장을 마친 뒤 다음 환자: 10칸·메모·결과를 비우고 첫 칸으로(수화기·검사음·길이 선택은 유지)
+// 저장을 마친 뒤 다음 환자: 10칸·성명·음원 크기·결과를 비우고 첫 칸으로(길이 선택은 유지)
 function nextPatient(){
   if (playing) { stopPreview(); setPlaying(false); }
   cancelPre();
-  presc = C.emptyPrescription(); clearPatient();
+  presc = C.emptyPrescription(); clearPatient(); opts.levelDb = 0; showLevel();
   generated = null; everGenerated = false; const r = $('#result'); r.className = 'result'; r.innerHTML = '';
   if (!$('#mConfirm').hidden) { $('#mConfirm').hidden = true; }
   flash(''); render(); window.scrollTo(0, 0); $('#pName').focus();
@@ -1543,7 +1533,7 @@ const pad2 = (n) => String(n).padStart(2, '0');
 function addHistory(filename, kind, scale){
   const d = new Date(), pt = patient();
   rxHist.push({ no: rxHist.length + 1, time: `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`,
-    name: C.cleanName(pt.name), chart: C.cleanChart(pt.chart), filename, kind: kind.toUpperCase(), durationLabel: durLabel(),
+    name: C.cleanName(pt.name), chart: C.cleanChart(pt.chart), filename, kind: kind.toUpperCase(), durationLabel: durLabel(), levelDb: opts.levelDb,
     transducer: opts.transducer, stimulus: opts.stimulus, presc: JSON.parse(JSON.stringify(presc)), cfg: JSON.parse(JSON.stringify(cfg)),
     gains: C.computeGains(presc, cfg), scale });
   renderHistory();
@@ -1584,7 +1574,7 @@ window.addEventListener('beforeunload', (ev) => { if (rxHist.length > histSaved)
 // ---------- 처방 요약 복사 ----------
 async function copySummary(){
   const g = C.computeGains(presc, cfg); if (!g.count) return;
-  const txt = C.summaryText(presc, g, { transducer: opts.transducer, stimulus: opts.stimulus, durationLabel: durLabel(), patient: [C.cleanName(opts.pname), C.cleanChart(opts.pchart) && ('차트 ' + C.cleanChart(opts.pchart))].filter(Boolean).join(' · '), filename: generated ? generated.name : (C.fileBase(patient()) + '.mp3') }, cfg);
+  const txt = C.summaryText(presc, g, { transducer: opts.transducer, stimulus: opts.stimulus, durationLabel: durLabel(), levelDb: opts.levelDb, patient: [C.cleanName(opts.pname), C.cleanChart(opts.pchart) && ('차트 ' + C.cleanChart(opts.pchart))].filter(Boolean).join(' · '), filename: generated ? generated.name : (C.fileBase(patient()) + '.mp3') }, cfg);
   try { await navigator.clipboard.writeText(txt); toast('처방 요약을 복사했습니다.'); return; } catch(e){}
   const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
   let ok = false; try { ok = document.execCommand('copy'); } catch(e){} ta.remove();
